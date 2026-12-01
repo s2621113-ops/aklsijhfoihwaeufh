@@ -3,87 +3,232 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>4키(롱노트 포함) / 6키(일반노트 전용) 리듬게임</title>
+    <title>NEON BEAT - YouTube Rhythm Game (4K / 6K)</title>
     <style>
-        body {
-            background-color: #1a1a2e;
-            color: #ffffff;
-            font-family: 'Malgun Gothic', sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+KR:wght@400;700&display=swap');
+
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff007f;
+            --neon-purple: #bc13fe;
+            --neon-yellow: #ffe600;
+            --bg-dark: #070710;
+        }
+
+        * {
+            box-sizing: border-box;
             user-select: none;
         }
 
-        .controls {
-            margin-bottom: 15px;
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(188, 19, 254, 0.25), transparent 60%),
+                radial-gradient(circle at 50% 100%, rgba(0, 243, 255, 0.2), transparent 60%);
+            color: #fff;
+            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
+            height: 100vh;
+            overflow: hidden;
             display: flex;
-            gap: 15px;
+            flex-direction: column;
             align-items: center;
         }
 
-        button {
-            padding: 10px 20px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-            border-radius: 5px;
-            background-color: #4a4e69;
-            color: white;
-            transition: 0.2s;
-        }
-
-        button.active {
-            background-color: #00b4d8;
-            box-shadow: 0 0 10px #00b4d8;
-        }
-
-        #mode-desc {
-            font-size: 14px;
-            color: #a8dadc;
-            margin-bottom: 10px;
-        }
-
-        #score-board {
-            font-size: 20px;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #ffd166;
-        }
-
-        #game-container {
-            position: relative;
+        /* 상단 설정 패널 */
+        .top-bar {
+            width: 100%;
+            max-width: 1000px;
+            padding: 15px 20px;
             display: flex;
-            background-color: #16213e;
-            border: 3px solid #0f3460;
-            height: 500px;
-            overflow: hidden;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+            background: rgba(10, 12, 28, 0.85);
+            border-bottom: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.3);
+            z-index: 10;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 6px;
+            color: #fff;
+            font-family: 'Noto Sans KR', sans-serif;
+            font-size: 14px;
+            outline: none;
+            box-shadow: inset 0 0 8px rgba(0, 243, 255, 0.2);
+        }
+
+        input[type="text"]:focus {
+            box-shadow: 0 0 12px var(--neon-cyan);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 6px;
+        }
+
+        button {
+            padding: 9px 15px;
+            background: rgba(20, 25, 50, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 6px;
+            color: #ccc;
+            font-family: 'Orbitron', 'Noto Sans KR', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        button:hover {
+            border-color: #fff;
+            color: #fff;
+        }
+
+        button.active-mode {
+            border-color: var(--neon-cyan);
+            color: #000;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        button.active-diff {
+            border-color: var(--neon-pink);
+            color: #fff;
+            background: var(--neon-pink);
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        #start-btn {
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-pink));
+            border: none;
+            color: #fff;
+            padding: 10px 22px;
+            font-size: 14px;
+            box-shadow: 0 0 15px rgba(255, 0, 127, 0.6);
+        }
+
+        #start-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(255, 0, 127, 0.9);
+        }
+
+        /* 메인 게임 무대 */
+        .stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 배경 유튜브 플레이어 */
+        #yt-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.28;
+            pointer-events: none;
+            filter: contrast(1.2) saturate(1.3);
+        }
+
+        #yt-player {
+            width: 100vw;
+            height: 56.25vw;
+            min-height: 100vh;
+            min-width: 177.77vh;
+        }
+
+        /* 좌측 스코어 & 상태 패널 */
+        .hud-left {
+            position: absolute;
+            left: 5%;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 5;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+        }
+
+        .hud-box {
+            background: rgba(10, 14, 30, 0.75);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 15px 25px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .hud-label {
+            font-size: 12px;
+            color: #8892b0;
+            letter-spacing: 2px;
+        }
+
+        .hud-value {
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            margin-top: 4px;
+        }
+
+        #mode-badge {
+            font-size: 13px;
+            color: var(--neon-yellow);
+            margin-top: 5px;
+        }
+
+        /* 리듬게임 트랙 (레인 컨테이너) */
+        #track {
+            position: relative;
+            height: 100%;
+            display: flex;
+            background: rgba(6, 8, 20, 0.88);
+            border-left: 3px solid var(--neon-cyan);
+            border-right: 3px solid var(--neon-cyan);
+            box-shadow: 0 0 35px rgba(0, 243, 255, 0.4), inset 0 0 30px rgba(0, 0, 0, 0.9);
+            z-index: 4;
         }
 
         .lane {
             position: relative;
-            width: 80px;
+            width: 82px;
             height: 100%;
-            border-right: 1px solid #2a3b63;
-            box-sizing: border-box;
+            border-right: 1px solid rgba(0, 243, 255, 0.18);
         }
 
         .lane:last-child {
             border-right: none;
         }
 
+        /* 키 입력 시 빛나는 네온 기둥 (키빔) */
         .key-beam {
             position: absolute;
-            bottom: 60px;
+            bottom: 85px;
             width: 100%;
-            height: 100%;
-            background: linear-gradient(to top, rgba(0, 180, 216, 0.4), transparent);
+            height: 75%;
+            background: linear-gradient(to top, rgba(0, 243, 255, 0.55), rgba(188, 19, 254, 0.15) 60%, transparent);
             opacity: 0;
-            transition: opacity 0.05s;
+            transition: opacity 0.04s;
             pointer-events: none;
         }
 
@@ -91,75 +236,178 @@
             opacity: 1;
         }
 
+        /* 판정선 */
         .judgment-line {
             position: absolute;
-            bottom: 60px;
+            bottom: 85px;
             width: 100%;
             height: 6px;
-            background-color: #e94560;
-            z-index: 3;
+            background: #fff;
+            box-shadow: 0 0 12px #fff, 0 0 25px var(--neon-pink), 0 0 40px var(--neon-pink);
+            z-index: 6;
         }
 
+        /* 하단 네온 키캡 */
         .key-cap {
             position: absolute;
             bottom: 0;
             width: 100%;
-            height: 60px;
-            background-color: #0f3460;
+            height: 85px;
+            background: linear-gradient(to bottom, #0f152e, #070a18);
+            border-top: 2px solid var(--neon-cyan);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 22px;
-            font-weight: bold;
-            border-top: 2px solid #2a3b63;
-            box-sizing: border-box;
-            z-index: 4;
+            font-size: 24px;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 8px var(--neon-cyan);
+            transition: all 0.05s;
+            z-index: 7;
         }
 
         .lane.pressed .key-cap {
-            background-color: #00b4d8;
-            color: #1a1a2e;
+            background: var(--neon-cyan);
+            color: #050510;
+            box-shadow: 0 0 25px var(--neon-cyan);
+            transform: translateY(2px);
         }
 
-        /* 일반 노트 */
+        /* 일반 네온 노트 */
         .note {
             position: absolute;
-            width: 100%;
-            height: 20px;
-            background-color: #4cc9f0;
-            border-radius: 3px;
-            box-shadow: 0 0 8px #4cc9f0;
-            z-index: 2;
+            left: 4px;
+            width: calc(100% - 8px);
+            height: 22px;
+            border-radius: 4px;
+            background: linear-gradient(90deg, #00f3ff, #ffffff, #00f3ff);
+            box-shadow: 0 0 12px var(--neon-cyan), 0 0 20px var(--neon-cyan);
+            z-index: 5;
         }
 
-        /* 롱 노트 (4키 전용) */
+        /* 짝수 레인 노트 색상 차별화 (시인성) */
+        .lane:nth-child(even) .note:not(.long) {
+            background: linear-gradient(90deg, #ff007f, #ff99cc, #ff007f);
+            box-shadow: 0 0 12px var(--neon-pink), 0 0 20px var(--neon-pink);
+        }
+
+        /* 롱노트 (4키 전용) */
         .note.long {
-            background: linear-gradient(to bottom, #f72585, #b5179e);
-            box-shadow: 0 0 10px #f72585;
-            border-bottom: 6px solid #ffccd5;
-            box-sizing: border-box;
+            background: linear-gradient(to bottom, rgba(188, 19, 254, 0.85), rgba(255, 0, 127, 0.95));
+            border: 2px solid #fff;
+            box-shadow: 0 0 15px var(--neon-purple), inset 0 0 10px #fff;
         }
 
-        /* 홀드 중인 롱 노트 효과 */
         .note.long.holding {
-            background: linear-gradient(to bottom, #ffbe0b, #fb5607);
-            box-shadow: 0 0 15px #ffbe0b;
+            background: linear-gradient(to bottom, #ffe600, #ff8800);
+            box-shadow: 0 0 25px var(--neon-yellow), 0 0 40px #ff8800;
+        }
+
+        /* 중앙 콤보 & 판정 디스플레이 */
+        .center-feedback {
+            position: absolute;
+            top: 32%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        #combo-display {
+            font-size: 64px;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.9);
+            text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-purple);
+            line-height: 1;
+            transition: transform 0.08s;
+        }
+
+        #combo-label {
+            font-size: 14px;
+            letter-spacing: 4px;
+            color: var(--neon-cyan);
+        }
+
+        #judgment-display {
+            margin-top: 15px;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            opacity: 0;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        /* 히트 이펙트 플래시 */
+        .hit-flash {
+            position: absolute;
+            bottom: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff 10%, var(--neon-cyan) 50%, transparent 75%);
+            pointer-events: none;
+            animation: flashAnim 0.25s ease-out forwards;
+            z-index: 8;
+        }
+
+        @keyframes flashAnim {
+            0% { transform: translateX(-50%) scale(0.5); opacity: 1; }
+            100% { transform: translateX(-50%) scale(1.8); opacity: 0; }
         }
     </style>
 </head>
 <body>
 
-    <div class="controls">
-        <button id="btn-4k" class="active" onclick="setMode(4)">4키 모드 (D F J K)</button>
-        <button id="btn-6k" onclick="setMode(6)">6키 모드 (S D F J K L)</button>
+    <div class="top-bar">
+        <div class="input-group">
+            <input type="text" id="yt-url" placeholder="유튜브 링크 붙여넣기 (예: https://youtu.be/...)" value="https://www.youtube.com/watch?v=5qap5aO4i9A">
+            <button id="start-btn" onclick="startGame()">PLAY</button>
+        </div>
+
+        <div class="btn-group">
+            <button id="mode-4" class="active-mode" onclick="setKeyMode(4)">4K (롱노트 O)</button>
+            <button id="mode-6" onclick="setKeyMode(6)">6K (롱노트 X)</button>
+        </div>
+
+        <div class="btn-group">
+            <button class="diff-btn" data-diff="EASY" onclick="setDifficulty('EASY')">EASY</button>
+            <button class="diff-btn active-diff" data-diff="NORMAL" onclick="setDifficulty('NORMAL')">NORMAL</button>
+            <button class="diff-btn" data-diff="HARD" onclick="setDifficulty('HARD')">HARD</button>
+            <button class="diff-btn" data-diff="INSANE" onclick="setDifficulty('INSANE')">INSANE</button>
+        </div>
     </div>
 
-    <div id="mode-desc">현재: 4키 모드 (일반 노트 + 롱노트 등장)</div>
-    <div id="score-board">점수: 0 | 판정: 대기중</div>
+    <div class="stage">
+        <div id="yt-wrapper">
+            <div id="yt-player"></div>
+        </div>
 
-    <div id="game-container"></div>
+        <div class="hud-left">
+            <div class="hud-box">
+                <div class="hud-label">SCORE</div>
+                <div class="hud-value" id="score-val">000000</div>
+            </div>
+            <div class="hud-box">
+                <div class="hud-label">MAX COMBO</div>
+                <div class="hud-value" id="max-combo-val">0</div>
+                <div id="mode-badge">4K MODE · NORMAL</div>
+            </div>
+        </div>
+
+        <div id="track">
+            <div class="center-feedback">
+                <div id="combo-display">0</div>
+                <div id="combo-label">COMBO</div>
+                <div id="judgment-display">PERFECT</div>
+            </div>
+        </div>
+    </div>
 
     <script>
+        // 키 매핑 설정
         const KEY_CONFIGS = {
             4: [
                 { code: 'KeyD', label: 'D' },
@@ -177,63 +425,142 @@
             ]
         };
 
-        const TARGET_Y = 440; // 판정선 Y 좌표 (컨테이너 500px - 키캡 60px)
-        const NOTE_SPEED = 5;
+        // 난이도별 파라미터 (속도, 스폰 간격ms, 동시타 확률)
+        const DIFFICULTIES = {
+            EASY:   { speed: 5.5, interval: 650, chordChance: 0.05 },
+            NORMAL: { speed: 7.5, interval: 450, chordChance: 0.15 },
+            HARD:   { speed: 9.5, interval: 320, chordChance: 0.25 },
+            INSANE: { speed: 12.0, interval: 220, chordChance: 0.35 }
+        };
 
-        let currentMode = 4;
+        let keyMode = 4;
+        let currentDiff = 'NORMAL';
         let activeKeys = [];
         let laneElements = [];
         let notes = [];
         let score = 0;
+        let combo = 0;
+        let maxCombo = 0;
+        let isPlaying = false;
         let lastSpawnTime = 0;
+        let player = null;
+        let ytReady = false;
 
-        const container = document.getElementById('game-container');
-        const scoreBoard = document.getElementById('score-board');
-        const modeDesc = document.getElementById('mode-desc');
+        const track = document.getElementById('track');
+        const scoreVal = document.getElementById('score-val');
+        const maxComboVal = document.getElementById('max-combo-val');
+        const comboDisplay = document.getElementById('combo-display');
+        const judgmentDisplay = document.getElementById('judgment-display');
+        const modeBadge = document.getElementById('mode-badge');
 
-        function setMode(mode) {
-            currentMode = mode;
+        // YouTube IFrame API 비동기 로드
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.appendChild(tag);
+
+        function onYouTubeIframeAPIReady() {
+            ytReady = true;
+        }
+
+        function extractVideoID(url) {
+            const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            const match = url.match(regExp);
+            return (match && match[7].length === 11) ? match[7] : null;
+        }
+
+        // 키 모드 변경 (4키 / 6키)
+        function setKeyMode(mode) {
+            keyMode = mode;
             activeKeys = KEY_CONFIGS[mode];
-            notes = [];
-            score = 0;
+            resetNotes();
 
-            document.getElementById('btn-4k').classList.toggle('active', mode === 4);
-            document.getElementById('btn-6k').classList.toggle('active', mode === 6);
+            document.getElementById('mode-4').classList.toggle('active-mode', mode === 4);
+            document.getElementById('mode-6').classList.toggle('active-mode', mode === 6);
+            updateBadge();
 
-            if (mode === 4) {
-                modeDesc.innerText = "현재: 4키 모드 (일반 노트 + 롱노트 등장)";
-            } else {
-                modeDesc.innerText = "현재: 6키 모드 (롱노트 제외, 일반 노트만 등장)";
-            }
-
-            updateScoreBoard("모드 변경됨");
-
-            container.innerHTML = '';
+            // 기존 레인 제거 후 재생성 (중앙 피드백 요소는 유지)
+            const feedback = track.querySelector('.center-feedback');
+            track.innerHTML = '';
+            track.appendChild(feedback);
             laneElements = [];
 
-            activeKeys.forEach((keyObj) => {
+            activeKeys.forEach(k => {
                 const lane = document.createElement('div');
                 lane.className = 'lane';
                 lane.innerHTML = `
                     <div class="key-beam"></div>
                     <div class="judgment-line"></div>
-                    <div class="key-cap">${keyObj.label}</div>
+                    <div class="key-cap">${k.label}</div>
                 `;
-                container.appendChild(lane);
+                track.appendChild(lane);
                 laneElements.push(lane);
             });
         }
 
-        function updateScoreBoard(judgmentText) {
-            scoreBoard.innerText = `점수: ${score} | 판정: ${judgmentText}`;
+        // 난이도 변경
+        function setDifficulty(diff) {
+            currentDiff = diff;
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.toggle('active-diff', btn.dataset.diff === diff);
+            });
+            updateBadge();
         }
 
-        // 키 누름
-        window.addEventListener('keydown', (e) => {
-            if (e.repeat) return;
+        function updateBadge() {
+            const longText = keyMode === 4 ? "LONG NOTE ON" : "NO LONG NOTE";
+            modeBadge.innerText = `${keyMode}K · ${currentDiff} (${longText})`;
+        }
 
-            if (e.code === 'Digit4') { setMode(4); return; }
-            if (e.code === 'Digit6') { setMode(6); return; }
+        function resetNotes() {
+            notes.forEach(n => n.element.remove());
+            notes = [];
+        }
+
+        // 게임 시작 및 유튜브 로드
+        function startGame() {
+            const url = document.getElementById('yt-url').value.trim();
+            const videoId = extractVideoID(url);
+
+            if (!videoId) {
+                alert("올바른 유튜브 링크를 입력해주세요!");
+                return;
+            }
+
+            resetNotes();
+            score = 0;
+            combo = 0;
+            updateHUD();
+
+            if (ytReady) {
+                if (player) {
+                    player.loadVideoById(videoId);
+                } else {
+                    player = new YT.Player('yt-player', {
+                        videoId: videoId,
+                        playerVars: {
+                            autoplay: 1,
+                            controls: 0,
+                            disablekb: 1,
+                            modestbranding: 1,
+                            rel: 0
+                        },
+                        events: {
+                            'onReady': (e) => e.target.playVideo()
+                        }
+                    });
+                }
+            }
+
+            if (!isPlaying) {
+                isPlaying = true;
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // 키보드 입력 처리
+        window.addEventListener('keydown', (e) => {
+            if (document.activeElement.tagName === 'INPUT') return;
+            if (e.repeat) return;
 
             const laneIndex = activeKeys.findIndex(k => k.code === e.code);
             if (laneIndex !== -1) {
@@ -242,7 +569,6 @@
             }
         });
 
-        // 키 뗌 (롱노트 홀드 해제 체크)
         window.addEventListener('keyup', (e) => {
             const laneIndex = activeKeys.findIndex(k => k.code === e.code);
             if (laneIndex !== -1) {
@@ -251,118 +577,175 @@
             }
         });
 
-        // 노트 생성
-        function spawnNote() {
-            const laneIndex = Math.floor(Math.random() * currentMode);
-            
-            // 4키 모드일 때만 30% 확률로 롱노트 생성, 6키 모드에서는 무조건 일반 노트
-            const isLong = (currentMode === 4) && (Math.random() < 0.3);
-            const height = isLong ? Math.floor(Math.random() * 100) + 100 : 20; // 롱노트 길이 100~200px
-
-            const noteEl = document.createElement('div');
-            noteEl.className = isLong ? 'note long' : 'note';
-            noteEl.style.height = height + 'px';
-            
-            // 노트의 하단(머리)이 0px에서 시작하도록 top을 -height로 설정
-            const startY = -height;
-            noteEl.style.top = startY + 'px';
-            
-            laneElements[laneIndex].appendChild(noteEl);
-
-            notes.push({
-                lane: laneIndex,
-                y: startY,
-                height: height,
-                isLong: isLong,
-                isHolding: false,
-                element: noteEl
-            });
+        function getTargetY() {
+            return track.clientHeight - 85; // 판정선 위치
         }
 
-        // 노트 초기 타격 판정
+        // 노트 생성 (4키는 롱노트 포함, 6키는 일반노트만)
+        function spawnNote() {
+            const diffConfig = DIFFICULTIES[currentDiff];
+            const count = Math.random() < diffConfig.chordChance ? 2 : 1;
+            const usedLanes = new Set();
+
+            for (let i = 0; i < count; i++) {
+                let laneIndex = Math.floor(Math.random() * keyMode);
+                if (usedLanes.has(laneIndex)) continue;
+                usedLanes.add(laneIndex);
+
+                // 4키 모드일 때만 25% 확률로 롱노트, 6키 모드에서는 절대 생성 안 함
+                const isLong = (keyMode === 4) && (Math.random() < 0.25);
+                const height = isLong ? Math.floor(Math.random() * 140) + 120 : 22;
+
+                const noteEl = document.createElement('div');
+                noteEl.className = isLong ? 'note long' : 'note';
+                noteEl.style.height = height + 'px';
+                const startY = -height;
+                noteEl.style.top = startY + 'px';
+
+                laneElements[laneIndex].appendChild(noteEl);
+
+                notes.push({
+                    lane: laneIndex,
+                    y: startY,
+                    height: height,
+                    isLong: isLong,
+                    isHolding: false,
+                    element: noteEl
+                });
+            }
+        }
+
+        // 타격 판정
         function checkHit(laneIndex) {
-            // 노트의 하단(headY = y + height)이 판정선(TARGET_Y) 근처에 있는지 확인
-            const hitNoteIndex = notes.findIndex(n => {
+            const targetY = getTargetY();
+            const hitIdx = notes.findIndex(n => {
                 if (n.lane !== laneIndex || n.isHolding) return false;
                 const headY = n.y + n.height;
-                return Math.abs(headY - TARGET_Y) <= 50;
+                return Math.abs(headY - targetY) <= 65;
             });
 
-            if (hitNoteIndex !== -1) {
-                const note = notes[hitNoteIndex];
+            if (hitIdx !== -1) {
+                const note = notes[hitIdx];
                 const headY = note.y + note.height;
-                const diff = Math.abs(headY - TARGET_Y);
+                const diff = Math.abs(headY - targetY);
+
+                triggerHitFlash(laneIndex);
 
                 if (note.isLong) {
-                    // 롱노트 시작 판정 성공 -> 홀드 상태로 전환
                     note.isHolding = true;
                     note.element.classList.add('holding');
-                    score += (diff <= 20) ? 100 : 50;
-                    updateScoreBoard("HOLDING...");
+                    addCombo();
+                    showJudgment("HOLD!", "#ffe600");
                 } else {
-                    // 일반 노트 즉시 제거 및 점수 획득
-                    if (diff <= 20) {
-                        score += 100;
-                        updateScoreBoard("PERFECT!");
+                    if (diff <= 25) {
+                        score += 300;
+                        addCombo();
+                        showJudgment("PERFECT", "#00f3ff");
+                    } else if (diff <= 45) {
+                        score += 150;
+                        addCombo();
+                        showJudgment("GREAT", "#bc13fe");
                     } else {
                         score += 50;
-                        updateScoreBoard("GOOD!");
+                        addCombo();
+                        showJudgment("GOOD", "#00ff88");
                     }
                     note.element.remove();
-                    notes.splice(hitNoteIndex, 1);
+                    notes.splice(hitIdx, 1);
                 }
+                updateHUD();
             }
         }
 
-        // 롱노트 도중에 키를 뗐을 때 처리
+        // 롱노트 키 뗌 처리
         function releaseLongNote(laneIndex) {
-            const holdingIndex = notes.findIndex(n => n.lane === laneIndex && n.isLong && n.isHolding);
-            if (holdingIndex !== -1) {
-                const note = notes[holdingIndex];
-                // 꼬리 부분(note.y)이 판정선 근처까지 왔을 때 떼면 성공, 너무 일찍 떼면 MISS
-                if (Math.abs(note.y - TARGET_Y) <= 60) {
-                    score += 150;
-                    updateScoreBoard("LONG PERFECT!");
+            const targetY = getTargetY();
+            const holdIdx = notes.findIndex(n => n.lane === laneIndex && n.isLong && n.isHolding);
+
+            if (holdIdx !== -1) {
+                const note = notes[holdIdx];
+                if (Math.abs(note.y - targetY) <= 75) {
+                    score += 300;
+                    addCombo();
+                    showJudgment("PERFECT", "#00f3ff");
+                    triggerHitFlash(laneIndex);
                 } else {
-                    updateScoreBoard("MISS (너무 일찍 뗌)");
+                    combo = 0;
+                    showJudgment("MISS", "#ff0044");
                 }
                 note.element.remove();
-                notes.splice(holdingIndex, 1);
+                notes.splice(holdIdx, 1);
+                updateHUD();
             }
         }
 
-        // 메인 루프
+        function triggerHitFlash(laneIndex) {
+            const flash = document.createElement('div');
+            flash.className = 'hit-flash';
+            laneElements[laneIndex].appendChild(flash);
+            setTimeout(() => flash.remove(), 250);
+        }
+
+        function addCombo() {
+            combo++;
+            if (combo > maxCombo) maxCombo = combo;
+            comboDisplay.style.transform = 'scale(1.25)';
+            setTimeout(() => comboDisplay.style.transform = 'scale(1)', 80);
+        }
+
+        function showJudgment(text, color) {
+            judgmentDisplay.innerText = text;
+            judgmentDisplay.style.color = color;
+            judgmentDisplay.style.textShadow = `0 0 15px ${color}`;
+            judgmentDisplay.style.opacity = '1';
+            judgmentDisplay.style.transform = 'scale(1.15)';
+            setTimeout(() => {
+                judgmentDisplay.style.transform = 'scale(1)';
+            }, 80);
+        }
+
+        function updateHUD() {
+            scoreVal.innerText = String(score).padStart(6, '0');
+            maxComboVal.innerText = maxCombo;
+            comboDisplay.innerText = combo;
+        }
+
+        // 메인 애니메이션 루프
         function gameLoop(timestamp) {
-            if (timestamp - lastSpawnTime > 550) {
+            const diffConfig = DIFFICULTIES[currentDiff];
+            const targetY = getTargetY();
+
+            if (timestamp - lastSpawnTime > diffConfig.interval) {
                 spawnNote();
                 lastSpawnTime = timestamp;
             }
 
             for (let i = notes.length - 1; i >= 0; i--) {
                 const note = notes[i];
-                note.y += NOTE_SPEED;
+                note.y += diffConfig.speed;
                 note.element.style.top = note.y + 'px';
 
                 const headY = note.y + note.height;
 
                 if (note.isLong && note.isHolding) {
-                    // 홀드 중일 때 지속 점수 획득
-                    score += 2;
-                    updateScoreBoard("HOLDING!");
-
-                    // 롱노트의 끝(꼬리: note.y)까지 판정선을 완전히 통과하면 자동 완료 처리
-                    if (note.y >= TARGET_Y) {
-                        score += 150;
-                        updateScoreBoard("LONG CLEAR!");
+                    score += 5;
+                    updateHUD();
+                    if (note.y >= targetY) {
+                        score += 300;
+                        addCombo();
+                        showJudgment("PERFECT", "#00f3ff");
+                        triggerHitFlash(note.lane);
                         note.element.remove();
                         notes.splice(i, 1);
+                        updateHUD();
                     }
                 } else {
-                    // 누르지 않고 판정선을 지나쳐 버린 경우 (노트 머리가 화면 바닥에 닿음)
-                    if (headY > 500) {
+                    if (headY > track.clientHeight) {
                         note.element.remove();
                         notes.splice(i, 1);
-                        updateScoreBoard("MISS");
+                        combo = 0;
+                        showJudgment("MISS", "#ff0044");
+                        updateHUD();
                     }
                 }
             }
@@ -370,8 +753,9 @@
             requestAnimationFrame(gameLoop);
         }
 
-        setMode(4);
-        requestAnimationFrame(gameLoop);
+        // 초기 세팅
+        setKeyMode(4);
+        setDifficulty('NORMAL');
     </script>
 </body>
 </html>
