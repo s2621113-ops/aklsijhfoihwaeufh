@@ -206,7 +206,7 @@
             box-shadow: 0 0 25px rgba(0,0,0,0.5);
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 14px;
             margin-bottom: 20px;
         }
         .dash-block h3 {
@@ -237,6 +237,20 @@
         .dash-btn:hover {
             border-color: var(--neon-cyan);
             color: var(--neon-cyan);
+        }
+        #force-start-btn {
+            border-color: var(--neon-gold);
+            color: var(--neon-gold);
+            background-color: rgba(255, 215, 0, 0.08);
+        }
+        #force-start-btn:hover:not(:disabled) {
+            background-color: var(--neon-gold);
+            color: #05050b;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.6);
+        }
+        #force-start-btn:disabled {
+            opacity: 0.4;
+            cursor: default;
         }
         #exit-btn:hover {
             background-color: var(--neon-magenta);
@@ -445,6 +459,7 @@
                 <h3>SPEED</h3>
                 <div id="speed-display" class="dash-value" style="color: var(--neon-gold);">1.0x</div>
             </div>
+            <button id="force-start-btn" class="dash-btn" onclick="forceStartGame()">FORCE START</button>
             <button id="mute-btn" class="dash-btn" onclick="toggleMute()">MUTE AUDIO</button>
             <button id="exit-btn" class="dash-btn" onclick="endGame(false)">QUIT GAME</button>
         </div>
@@ -460,6 +475,7 @@
         const dashHighElement = document.getElementById('dash-high-display');
         const highScoreElement = document.getElementById('high-score');
         const speedElement = document.getElementById('speed-display');
+        const forceStartBtn = document.getElementById('force-start-btn');
         const muteBtn = document.getElementById('mute-btn');
         
         const setupUI = document.getElementById('setup-ui');
@@ -638,6 +654,8 @@
             noteSpeed = baseSpeed;
             isMuted = false;
             muteBtn.innerText = "MUTE AUDIO";
+            forceStartBtn.disabled = false;
+            forceStartBtn.innerText = "FORCE START";
             updateScore(0);
             triggerCombo();
             notes = [];
@@ -649,18 +667,24 @@
             gameLayout.style.display = 'flex';
 
             if (selectedLocalFileUrl) {
-                // 로컬 MP3 선택 시 광고 전혀 없이 즉시 실행
                 localAudioPlayer.src = selectedLocalFileUrl;
                 localAudioPlayer.muted = false;
                 localAudioPlayer.play();
                 localAudioPlayer.onended = () => endGame(true);
                 startNoteEngine();
             } else {
-                // 유튜브 모드: 광고 로딩으로 게임이 멈추지 않도록 1.5초 후 강제 시작 안전장치 가동
                 initPlayer(videoId);
                 fallbackTimer = setTimeout(() => {
                     startNoteEngine();
                 }, 1500);
+            }
+        }
+
+        function forceStartGame() {
+            clearTimeout(fallbackTimer);
+            startNoteEngine();
+            if (player && typeof player.playVideo === 'function') {
+                player.playVideo();
             }
         }
 
@@ -695,6 +719,8 @@
         function startNoteEngine() {
             if (!gameInterval) gameInterval = setInterval(spawnNote, spawnRate);
             if (!animationId) gameLoop();
+            forceStartBtn.disabled = true;
+            forceStartBtn.innerText = "PLAYING";
         }
 
         function onPlayerStateChange(event) {
